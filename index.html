@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURELIA AIRWAYS — Global Flight Booking, 360° Cabin &amp; Aviation Weather</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080a0f;
+      --surface: #10141e;
+      --surface-2: #161c2a;
+      --surface-3: #1e2638;
+      --burgundy: #5c162e;
+      --burgundy-light: #8a2245;
+      --gold: #c9a25d;
+      --gold-bright: #e6c687;
+      --gold-soft: rgba(201, 162, 93, 0.13);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-gold: rgba(201, 162, 93, 0.35);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Travel Advisory & Live Weather Ticker */
+    .advisory-bar {
+      background: linear-gradient(90deg, #3b0d1d, var(--burgundy), #3b0d1d);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 8px 24px;
+      font-size: 0.78rem;
+      color: #fce7f3;
+    }
+
+    .advisory-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Airline Header & Page Router */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 10, 15, 0.95);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 24px;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-seal {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--burgundy-light), var(--burgundy));
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+    }
+
+    .brand-name {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1;
+    }
+
+    .brand-tagline {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .page-nav {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab:hover { color: var(--text); }
+
+    .nav-tab.active {
+      background: var(--gold-soft);
+      color: var(--gold-bright);
+      box-shadow: inset 0 0 0 1px var(--border-gold);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .currency-picker {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 9px 17px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--gold);
+      background: var(--surface-2);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #080a0f;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-sm { padding: 7px 14px; font-size: 0.8rem; }
+
+    .count-chip {
+      background: var(--burgundy-light);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    /* Multi-Page View Containers */
+    .page-view {
+      display: none;
+      flex: 1;
+      animation: fadePage 0.22s ease;
+    }
+
+    .page-view.active { display: block; }
+
+    @keyframes fadePage {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 24px 84px;
+    }
+
+    /* Hero Banner (Home Page) */
+    .hero-banner {
+      position: relative;
+      min-height: 490px;
+      display: flex;
+      align-items: center;
+      padding: 54px 24px 92px;
+      background-image:
+        linear-gradient(92deg, rgba(8, 10, 15, 0.95) 0%, rgba(8, 10, 15, 0.78) 48%, rgba(8, 10, 15, 0.28) 100%),
+        url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1800&q=85');
+      background-size: cover;
+      background-position: center 45%;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 20, 30, 0.85);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero-content h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2.5rem, 5vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.05;
+      max-width: 680px;
+      margin-bottom: 16px;
+    }
+
+    .hero-content h1 span { color: var(--gold-bright); }
+
+    .hero-content p {
+      color: #cbd5e1;
+      font-size: 1.02rem;
+      max-width: 580px;
+      margin-bottom: 24px;
+    }
+
+    /* Quick Search Box on Home & Flights Page */
+    .booking-widget {
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.65);
+    }
+
+    .home-widget-lift {
+      margin-top: -54px;
+      position: relative;
+      z-index: 25;
+    }
+
+    .widget-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mode-pills { display: flex; gap: 8px; }
+
+    .mode-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    .widget-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1.1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .field-input:focus, .field-select:focus { border-color: var(--gold); }
+
+    /* Section Headings */
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .section-heading h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+    }
+
+    /* Destination Cards */
+    .dest-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .dest-card {
+      position: relative;
+      height: 185px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 15px;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .dest-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 20%, rgba(8, 10, 15, 0.94) 100%);
+    }
+
+    .dest-card > * { position: relative; z-index: 1; }
+    .dest-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+
+    /* Flight Cards with Tomorrow Weather Pill */
+    .flights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(375px, 1fr));
+      gap: 20px;
+    }
+
+    .flight-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .flight-item:hover {
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
+    }
+
+    .fi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .fi-number {
+      font-family: 'JetBrains Mono', monospace;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .fi-route {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .airport-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.42rem;
+      font-weight: 700;
+    }
+
+    .airport-city { font-size: 0.78rem; color: var(--muted); }
+
+    .arc-line {
+      flex: 1;
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--gold);
+      border-bottom: 1px dashed rgba(201, 162, 93, 0.45);
+      padding-bottom: 4px;
+    }
+
+    .weather-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.26);
+      font-size: 0.78rem;
+    }
+
+    .weather-strip.caution {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+
+    .fi-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fi-bottom {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fare-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.26rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    /* Dedicated Aviation Weather & Tomorrow Prediction Page */
+    .weather-hero-card {
+      background: linear-gradient(135deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .weather-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .wx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wx-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .wx-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .wx-day-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .wx-day-box.tomorrow {
+      border-color: var(--border-gold);
+      background: rgba(201, 162, 93, 0.06);
+    }
+
+    .flight-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .status-clear {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+
+    .status-breezy {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    /* Cabin Classes Page */
+    .cabins-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    .cabin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cabin-card img {
+      width: 100%;
+      height: 245px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cabin-card-body { padding: 22px; }
+
+    /* Modal System (Above-View Plane + 360° Seat Viewer) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 6, 10, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-window {
+      width: 100%;
+      max-width: 1080px;
+      max-height: 94vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .btn-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .seat-selection-layout {
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .lopa-container {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 10px;
+      overflow-x: auto;
+    }
+
+    .airliner-fuselage {
+      position: relative;
+      max-width: 410px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, #1b2232 0%, #111622 50%, #1b2232 100%);
+      border: 2px solid rgba(201, 162, 93, 0.45);
+      border-radius: 180px 180px 36px 36px;
+      padding: 24px 16px 20px;
+    }
+
+    .airliner-fuselage::before,
+    .airliner-fuselage::after {
+      content: "";
+      position: absolute;
+      top: 148px;
+      width: 98px;
+      height: 58px;
+      background: linear-gradient(90deg, #1b2232, #121724);
+      border: 1.5px solid rgba(201, 162, 93, 0.35);
+      pointer-events: none;
+    }
+
+    .airliner-fuselage::before {
+      left: -94px;
+      transform: skewY(-16deg);
+      border-radius: 10px 0 0 22px;
+    }
+
+    .airliner-fuselage::after {
+      right: -94px;
+      transform: skewY(16deg);
+      border-radius: 0 10px 22px 0;
+    }
+
+    .flight-deck-nose {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.14em;
+      color: var(--gold-bright);
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px dashed rgba(201, 162, 93, 0.3);
+    }
+
+    .galley-bar {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      padding: 4px 8px;
+      margin: 6px 0;
+    }
+
+    .cabin-divider {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 8px 0 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .lopa-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+
+    .aisle-label {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      color: var(--muted);
+    }
+
+    .real-seat {
+      position: relative;
+      height: 33px;
+      border-radius: 7px 7px 4px 4px;
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .real-seat.suite-seat {
+      border-color: rgba(201, 162, 93, 0.65);
+      background: linear-gradient(180deg, rgba(201, 162, 93, 0.24) 0%, rgba(201, 162, 93, 0.08) 100%);
+      box-shadow: inset 0 3px 0 rgba(230, 198, 135, 0.35);
+    }
+
+    .real-seat:hover:not(:disabled) {
+      border-color: var(--gold-bright);
+      transform: scale(1.06);
+    }
+
+    .real-seat.selected {
+      background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+      color: #080a0f;
+      border-color: var(--gold-bright);
+    }
+
+    .real-seat.booked {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fca5a5;
+      cursor: not-allowed;
+    }
+
+    .legend-bar {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .legend-key {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    /* 360° Seat Viewer */
+    .viewer-card {
+      background: var(--bg);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .viewer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .viewer-frame {
+      position: relative;
+      height: 255px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: grab;
+      user-select: none;
+      background: #0b0f18;
+    }
+
+    .viewer-frame:active { cursor: grabbing; }
+
+    .viewer-panorama {
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.08s linear;
+    }
+
+    .porthole-mask {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      display: none;
+      box-shadow: inset 0 0 0 24px #181e2c, inset 0 0 26px 26px rgba(0, 0, 0, 0.85);
+      border-radius: 44px;
+    }
+
+    .porthole-mask.active { display: block; }
+
+    .viewer-hud {
+      position: absolute;
+      inset: 10px 10px auto 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-tag {
+      background: rgba(8, 10, 15, 0.86);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-bright);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .slider-row {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .slider-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      margin-top: 4px;
+    }
+
+    .pax-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .checkout-summary {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .sum-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .sum-item.total {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+
+    .boarding-card {
+      background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .barcode {
+      height: 36px;
+      margin-top: 14px;
+      border-radius: 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        #f8fafc 0px,
+        #f8fafc 3px,
+        transparent 3px,
+        transparent 6px,
+        #f8fafc 6px,
+        #f8fafc 8px,
+        transparent 8px,
+        transparent 13px
+      );
+      opacity: 0.85;
+    }
+
+    .booking-list-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 24px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: auto;
+    }
+
+    .footer-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 100;
+      background: var(--surface-2);
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .toast.show { display: block; }
+
+    @media (max-width: 960px) {
+      .widget-grid, .seat-selection-layout, .cabins-grid, .pax-grid, .dest-cards {
+        grid-template-columns: 1fr;
+      }
+      .airliner-fuselage::before, .airliner-fuselage::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="advisory-bar">
+    <div class="advisory-inner">
+      <span id="liveWeatherTicker">LIVE AVIATION METAR: Fetching destination weather &amp; tomorrow flight forecast...</span>
+      <span>PROMO CODE: <strong style="color: var(--gold-bright);">AURELIA20</strong> FOR 20% OFF</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand" onclick="switchPage('home')">
+        <div class="brand-seal">A</div>
+        <div>
+          <div class="brand-name">AURELIA</div>
+          <div class="brand-tagline">International Airways</div>
+        </div>
+      </div>
+
+      <!-- Multi-Page Navigation Tabs -->
+      <nav class="page-nav" aria-label="Primary Pages">
+        <button class="nav-tab active" data-page="home" onclick="switchPage('home')">Home</button>
+        <button class="nav-tab" data-page="flights" onclick="switchPage('flights')">Book Flights</button>
+        <button class="nav-tab" data-page="weather" onclick="switchPage('weather')">Weather &amp; Flight Forecast</button>
+        <button class="nav-tab" data-page="cabins" onclick="switchPage('cabins')">Cabin &amp; Fleet</button>
+        <button class="nav-tab" data-page="trips" onclick="switchPage('trips')">
+          My Trips <span class="count-chip" id="tripsCounter">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-right">
+        <select id="currencyDropdown" class="currency-picker" onchange="switchCurrency()">
+          <option value="USD">USD ($)</option>
+          <option value="PKR">PKR (Rs)</option>
+          <option value="AED">AED (د.إ)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       PAGE 1: HOME PAGE
+  ========================================================= -->
+  <div id="page-home" class="page-view active">
+    <section class="hero-banner">
+      <div class="hero-content">
+        <div class="hero-eyebrow">GLOBAL FLIGHT RESERVATIONS • LIVE RUNWAY WEATHER</div>
+        <h1>Fly With Confidence Across <span>Six Continents</span></h1>
+        <p>
+          Check tomorrow's destination weather before you fly, inspect the full above-view aircraft
+          deck blueprint, and preview your exact window or aisle 360° seat perspective.
+        </p>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="switchPage('flights')">Explore All Flights</button>
+          <button class="btn" onclick="switchPage('weather')">Check Tomorrow's Flight Weather</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="page-wrap" style="padding-top: 0;">
+      <section class="booking-widget home-widget-lift">
+        <div class="widget-top">
+          <div class="mode-pills">
+            <button type="button" class="mode-pill active" onclick="setJourneyType(this, 'One-Way')">One-Way</button>
+            <button type="button" class="mode-pill" onclick="setJourneyType(this, 'Round-Trip')">Round-Trip</button>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--muted);">Search routes &amp; jump directly to cabin seat selection</span>
+        </div>
+        <div class="widget-grid">
+          <div class="input-group">
+            <label>From / To City or Airport</label>
+            <input id="homeCitySearch" class="field-input" type="text" placeholder="London, Dubai, Islamabad, Quetta, JFK..." />
+          </div>
+          <div class="input-group">
+            <label>Preferred Fleet</label>
+            <select id="homeFleetSelect" class="field-select">
+              <option value="All">All Fleet Aircraft</option>
+              <option value="Boeing 777-300ER">Boeing 777-300ER</option>
+              <option value="Airbus A350-900">Airbus A350-900</option>
+              <option value="Boeing 787-9 Dreamliner">Boeing 787-9 Dreamliner</option>
+              <option value="Airbus A320neo">Airbus A320neo</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Cabin Preference</label>
+            <select id="homeCabinSelect" class="field-select">
+              <option value="all">All Cabins</option>
+              <option value="biz">Business Suites Open</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Tomorrow Weather Check</label>
+            <button type="button" class="btn" style="width: 100%; justify-content: center;" onclick="switchPage('weather')">
+              View Live Forecast
+            </button>
+          </div>
+          <button class="btn btn-primary" onclick="searchFromHome()">Search Flights</button>
+        </div>
+      </section>
+
+      <section style="margin-top: 44px;">
+        <div class="section-heading">
+          <h2>Featured Global Hubs &amp; Tomorrow Weather</h2>
+          <span style="color: var(--muted); font-size: 0.88rem;">Click any hub to view available flights</span>
+        </div>
+        <div class="dest-cards" id="homeHubsGrid"></div>
+      </section>
+
+      <section style="margin-top: 44px;">
+        <div class="section-heading">
+          <h2>Popular Departures</h2>
+          <button class="btn btn-sm" onclick="switchPage('flights')">View All Schedules →</button>
+        </div>
+        <div class="flights-grid" id="homePreviewFlights"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PAGE 2: BOOK FLIGHTS & SCHEDULES PAGE
+  ========================================================= -->
+  <div id="page-flights" class="page-view">
+    <div class="page-wrap">
+      <div class="section-heading">
+        <h2>International &amp; Regional Flight Schedules</h2>
+        <span id="flightCountLabel" style="color: var(--muted); font-size: 0.9rem;">Loading schedules...</span>
+      </div>
+
+      <section class="booking-widget" style="margin-bottom: 28px;">
+        <div class="widget-top">
+          <div class="mode-pills">
+            <button type="button" class="mode-pill active" onclick="setJourneyType(this, 'One-Way')">One-Way</button>
+            <button type="button" class="mode-pill" onclick="setJourneyType(this, 'Round-Trip')">Round-Trip</button>
+            <button type="button" class="mode-pill" onclick="setJourneyType(this, 'Multi-City')">Multi-City</button>
+          </div>
+          <span id="journeyNote" style="font-size: 0.78rem; color: var(--muted);">One-Way fares shown • Live seat &amp; weather status</span>
+        </div>
+
+        <div class="widget-grid">
+          <div class="input-group">
+            <label>From / To City or Airport Code</label>
+            <input id="cityFilter" class="field-input" type="text" placeholder="London, Dubai, Islamabad, Quetta, JFK..." oninput="renderFlightList()" />
+          </div>
+          <div class="input-group">
+            <label>Aircraft Type</label>
+            <select id="aircraftSelect" class="field-select" onchange="renderFlightList()">
+              <option value="All">All Fleet Aircraft</option>
+              <option value="Boeing 777-300ER">Boeing 777-300ER</option>
+              <option value="Airbus A350-900">Airbus A350-900</option>
+              <option value="Boeing 787-9 Dreamliner">Boeing 787-9 Dreamliner</option>
+              <option value="Airbus A320neo">Airbus A320neo</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Sort Fare</label>
+            <select id="sortOrder" class="field-select" onchange="renderFlightList()">
+              <option value="featured">Recommended</option>
+              <option value="low">Lowest Price First</option>
+              <option value="high">Highest Price First</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>Cabin Class</label>
+            <select id="cabinSelect" class="field-select" onchange="renderFlightList()">
+              <option value="all">All Cabins</option>
+              <option value="biz">Business Suites Available</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="resetFilters()">Reset</button>
+        </div>
+      </section>
+
+      <div class="flights-grid" id="flightsGrid"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PAGE 3: LIVE AVIATION WEATHER & TOMORROW FLIGHT PREDICTION
+  ========================================================= -->
+  <div id="page-weather" class="page-view">
+    <div class="page-wrap">
+      <div class="weather-hero-card">
+        <div>
+          <div style="font-size: 0.74rem; letter-spacing: 0.12em; color: var(--gold-bright); font-weight: 700; text-transform: uppercase;">
+            METEOROLOGICAL FLIGHT DISPATCH • LIVE OPEN-METEO FEED
+          </div>
+          <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.1rem; margin: 4px 0;">
+            Today &amp; Tomorrow Destination Weather Prediction
+          </h2>
+          <p style="color: var(--muted); font-size: 0.92rem; max-width: 680px;">
+            Check real-time atmospheric conditions, wind speeds, and tomorrow's sky clarity for every Aurelia airport hub before booking your flight.
+          </p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="fetchAllAirportWeather(true)">Refresh Live Forecast</button>
+      </div>
+
+      <div class="weather-grid" id="weatherGrid"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PAGE 4: CABIN & FLEET SHOWCASE PAGE
+  ========================================================= -->
+  <div id="page-cabins" class="page-view">
+    <div class="page-wrap">
+      <div class="section-heading">
+        <h2>Onboard Cabins &amp; Long-Haul Fleet</h2>
+        <span style="color: var(--muted); font-size: 0.9rem;">Experience every seat before takeoff</span>
+      </div>
+
+      <div class="cabins-grid">
+        <article class="cabin-card">
+          <img src="https://images.unsplash.com/photo-1540339832862-474599807836?auto=format&fit=crop&w=1000&q=80" alt="Business Class Suite Cabin" />
+          <div class="cabin-card-body">
+            <div style="font-size: 0.72rem; letter-spacing: 0.12em; color: var(--gold); font-weight: 700;">ROWS 1–2 • BUSINESS SUITES</div>
+            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem; margin: 4px 0 8px;">Lie-Flat Privacy &amp; Direct Aisle Access</h3>
+            <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 14px;">
+              Dine on demand, enjoy priority boarding, and preview your exact suite window or aisle angle in 360° before confirming your seat.
+            </p>
+            <button class="btn btn-primary btn-sm" onclick="openSeatModal(flights[0].id)">Inspect Business Seats</button>
+          </div>
+        </article>
+        <article class="cabin-card">
+          <img src="https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=1000&q=80" alt="Window Seat Wing View Above Clouds" />
+          <div class="cabin-card-body">
+            <div style="font-size: 0.72rem; letter-spacing: 0.12em; color: var(--gold); font-weight: 700;">ROWS 3–10 • MAIN ECONOMY CABIN</div>
+            <h3 style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.7rem; margin: 4px 0 8px;">Ergonomic Seating &amp; Panoramic Window Views</h3>
+            <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 14px;">
+              4K seatback entertainment, complimentary chef-curated meals, and transparent top-down LOPA aircraft seat selection.
+            </p>
+            <button class="btn btn-primary btn-sm" onclick="openSeatModal(flights[2].id)">Inspect Economy Seats</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PAGE 5: MY TRIPS & BOOKED BOARDING PASSES PAGE
+  ========================================================= -->
+  <div id="page-trips" class="page-view">
+    <div class="page-wrap">
+      <div class="section-heading">
+        <h2>My Flight Reservations &amp; Boarding Passes</h2>
+        <button class="btn btn-primary btn-sm" onclick="switchPage('flights')">+ Book Another Flight</button>
+      </div>
+      <div id="bookingsListArea"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-wrap">
+      <span>© 2026 Aurelia International Airways. Global Flight Reservations &amp; Aviation Weather Portal.</span>
+      <span>IATA Accredited • Live Open-Meteo Forecast • Instant E-Ticket Issuance</span>
+    </div>
+  </footer>
+
+  <!-- Full Plane Above-View + 360° Seat Perspective Modal -->
+  <div class="modal-overlay" id="seatModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalFlightHeadline">Aircraft Cabin &amp; Seat Selection</h3>
+          <div id="modalFlightSubhead" style="font-size: 0.84rem; color: var(--muted);"></div>
+        </div>
+        <button class="btn-close" onclick="closeModal('seatModal')">&times;</button>
+      </div>
+
+      <div id="seatSelectionBody">
+        <div id="modalWeatherAlert" class="weather-strip" style="margin-bottom: 14px;"></div>
+
+        <div class="legend-bar">
+          <span><i class="legend-key" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(148,163,184,0.45);"></i>Available Economy</span>
+          <span><i class="legend-key" style="background: rgba(201,162,93,0.24); border: 1px solid #c9a25d;"></i>Business Suite (1.8x)</span>
+          <span><i class="legend-key" style="background: #c9a25d;"></i>Selected by You</span>
+          <span><i class="legend-key" style="background: rgba(239,68,68,0.3); border: 1px solid #ef4444;"></i>Occupied / Booked</span>
+        </div>
+
+        <div class="seat-selection-layout">
+          <div class="lopa-container">
+            <div class="airliner-fuselage">
+              <div class="flight-deck-nose">▲ FLIGHT DECK / COCKPIT NOSE ▲</div>
+              <div class="galley-bar"><span>FWD GALLEY</span><span>LAVATORY</span></div>
+              <div id="lopaSeatMatrix"></div>
+              <div class="galley-bar" style="margin-top: 10px;"><span>AFT GALLEY</span><span>EXIT DOORS</span></div>
+            </div>
+          </div>
+
+          <div class="viewer-card">
+            <div class="viewer-top">
+              <div>
+                <div style="font-weight: 700; font-size: 0.96rem;">360° Seat Perspective</div>
+                <div id="seatPerspectiveInfo" style="font-size: 0.78rem; color: var(--muted);">Click any window (A/F) or side/aisle seat to inspect view</div>
+              </div>
+              <span class="hud-tag" id="selectedSeatTag">SEAT --</span>
+            </div>
+
+            <div class="viewer-frame" id="viewerFrame">
+              <div class="viewer-panorama" id="viewerPanorama"></div>
+              <div class="porthole-mask" id="portholeMask"></div>
+              <div class="viewer-hud">
+                <span class="hud-tag" id="angleHud">YAW 0° • PITCH 0°</span>
+                <span class="hud-tag" style="color: var(--text); border-color: rgba(255,255,255,0.25);">Drag to look 360°</span>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <div>
+                <span>360° Horizontal Pan (Yaw): <strong id="yawText">0°</strong></span>
+                <input id="yawInput" type="range" min="-180" max="180" value="0" oninput="updateViewerFromSliders()" />
+              </div>
+              <div>
+                <span>Vertical Tilt (Pitch): <strong id="pitchText">0°</strong></span>
+                <input id="pitchInput" type="range" min="-35" max="35" value="0" oninput="updateViewerFromSliders()" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pax-grid">
+          <div>
+            <label style="font-size: 0.74rem; color: var(--muted);">Passenger Full Name (As on Passport)</label>
+            <input id="paxNameInput" class="field-input" type="text" value="Hammadur Rehman" />
+          </div>
+          <div>
+            <label style="font-size: 0.74rem; color: var(--muted);">Passport No. / Email</label>
+            <input id="paxDocInput" class="field-input" type="text" value="PK9284710 • hammad@aurelia.air" />
+          </div>
+          <div>
+            <label style="font-size: 0.74rem; color: var(--muted);">Baggage &amp; Priority Package</label>
+            <select id="baggageSelect" class="field-select" onchange="recalculateTotals()">
+              <option value="0">Standard 23kg Checked + Meal ($0)</option>
+              <option value="35">Extra 32kg Baggage + Fast-Track (+$35)</option>
+            </select>
+          </div>
+          <div style="grid-column: 1 / -1; display: flex; gap: 10px;">
+            <input id="promoInputBox" class="field-input" type="text" placeholder="Enter promo code (try AURELIA20 for 20% off)" />
+            <button class="btn" type="button" onclick="applyPromo()">Apply</button>
+          </div>
+        </div>
+
+        <div class="checkout-summary">
+          <div class="sum-item">
+            <span>Selected Seats (<span id="sumSeats">None</span>)</span>
+            <span id="sumBase">$0.00</span>
+          </div>
+          <div class="sum-item">
+            <span>Baggage &amp; Fast-Track Add-on</span>
+            <span id="sumAddon">$0.00</span>
+          </div>
+          <div class="sum-item">
+            <span>International Taxes &amp; Airport Fees (10%)</span>
+            <span id="sumTax">$0.00</span>
+          </div>
+          <div class="sum-item" style="color: var(--emerald);">
+            <span>Promotional Savings (<span id="sumPromoName">None</span>)</span>
+            <span id="sumDiscount">-$0.00</span>
+          </div>
+          <div class="sum-item total">
+            <span>Total Fare Payable</span>
+            <span id="sumTotal" style="color: var(--gold-bright);">$0.00</span>
+          </div>
+          <button class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 14px;" onclick="confirmAndIssuePass()">
+            Confirm Seat Selection &amp; Issue Boarding Pass
+          </button>
+        </div>
+      </div>
+
+      <div id="boardingPassContainer" style="display: none;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBanner"></div>
+
+  <script>
+    const KEY_FLIGHTS = 'aurelia_multipage_flights_v1';
+    const KEY_BOOKINGS = 'aurelia_multipage_bookings_v1';
+
+    const RATES = {
+      USD: { symbol: '$', rate: 1, decimals: 2 },
+      PKR: { symbol: 'Rs ', rate: 278, decimals: 0 },
+      AED: { symbol: 'AED ', rate: 3.67, decimals: 2 },
+      EUR: { symbol: '€', rate: 0.92, decimals: 2 },
+      GBP: { symbol: '£', rate: 0.79, decimals: 2 }
+    };
+
+    const REAL_WINDOW_WING_PHOTO = 'https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=1400&q=85';
+    const REAL_BIZ_SUITE_PHOTO = 'https://images.unsplash.com/photo-1540339832862-474599807836?auto=format&fit=crop&w=1400&q=85';
+    const REAL_ECON_CABIN_PHOTO = 'https://images.unsplash.com/photo-1583202075376-837d5ff1bf0f?auto=format&fit=crop&w=1400&q=85';
+
+    // Real airport coordinates for Open-Meteo live weather & tomorrow forecast
+    const AIRPORT_HUBS = [
+      { code: 'LHR', city: 'London Heathrow', country: 'United Kingdom', lat: 51.47, lon: -0.45, img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=80', featured: true },
+      { code: 'DXB', city: 'Dubai Intl', country: 'United Arab Emirates', lat: 25.25, lon: 55.36, img: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=80', featured: true },
+      { code: 'JFK', city: 'New York JFK', country: 'United States', lat: 40.64, lon: -73.78, img: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=800&q=80', featured: true },
+      { code: 'IST', city: 'Istanbul', country: 'Türkiye', lat: 41.27, lon: 28.75, img: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=800&q=80', featured: true },
+      { code: 'KHI', city: 'Karachi', country: 'Pakistan', lat: 24.90, lon: 67.16, featured: false },
+      { code: 'UET', city: 'Quetta', country: 'Pakistan', lat: 30.25, lon: 66.93, featured: false },
+      { code: 'ISB', city: 'Islamabad', country: 'Pakistan', lat: 33.56, lon: 72.85, featured: false },
+      { code: 'SIN', city: 'Singapore Changi', country: 'Singapore', lat: 1.36, lon: 103.99, featured: false }
+    ];
+
+    // Weather cache with realistic fallbacks in case offline
+    let weatherCache = {
+      LHR: { todayTemp: 9, tomorrowTemp: 11, wind: 16, code: 1, label: 'Mainly Clear Sky', safe: true },
+      DXB: { todayTemp: 26, tomorrowTemp: 27, wind: 14, code: 0, label: 'Clear Sunny Sky', safe: true },
+      JFK: { todayTemp: 5, tomorrowTemp: 7, wind: 22, code: 2, label: 'Partly Cloudy', safe: true },
+      IST: { todayTemp: 12, tomorrowTemp: 10, wind: 28, code: 3, label: 'Breezy & Overcast', safe: false },
+      KHI: { todayTemp: 25, tomorrowTemp: 26, wind: 15, code: 0, label: 'Clear Sky', safe: true },
+      UET: { todayTemp: 13, tomorrowTemp: 14, wind: 12, code: 0, label: 'Crisp & Clear', safe: true },
+      ISB: { todayTemp: 16, tomorrowTemp: 17, wind: 11, code: 1, label: 'Clear Visibility', safe: true },
+      SIN: { todayTemp: 30, tomorrowTemp: 31, wind: 13, code: 2, label: 'Scattered Clouds', safe: true }
+    };
+
+    const seedSchedules = [
+      {
+        id: 'fl-101',
+        flightNo: 'AR-101',
+        aircraft: 'Boeing 777-300ER',
+        fromCode: 'ISB',
+        fromCity: 'Islamabad',
+        toCode: 'LHR',
+        toCity: 'London Heathrow',
+        date: 'Dec 15, 2026 (Tomorrow)',
+        dep: '02:15',
+        arr: '06:40',
+        duration: '8h 25m',
+        baseUsd: 640,
+        booked: ['1A', '1D', '2B', '3A', '4F', '5C', '7D', '9B']
+      },
+      {
+        id: 'fl-204',
+        flightNo: 'AR-204',
+        aircraft: 'Airbus A350-900',
+        fromCode: 'KHI',
+        fromCity: 'Karachi',
+        toCode: 'DXB',
+        toCity: 'Dubai Intl',
+        date: 'Dec 15, 2026 (Tomorrow)',
+        dep: '11:30',
+        arr: '13:45',
+        duration: '2h 15m',
+        baseUsd: 235,
+        booked: ['1B', '2A', '3F', '4C', '6A', '8E', '10C']
+      },
+      {
+        id: 'fl-308',
+        flightNo: 'AR-308',
+        aircraft: 'Airbus A320neo',
+        fromCode: 'UET',
+        fromCity: 'Quetta',
+        toCode: 'KHI',
+        toCity: 'Karachi',
+        date: 'Dec 15, 2026 (Tomorrow)',
+        dep: '09:00',
+        arr: '10:40',
+        duration: '1h 40m',
+        baseUsd: 88,
+        booked: ['1C', '2D', '3B', '5F', '7A', '9F']
+      },
+      {
+        id: 'fl-512',
+        flightNo: 'AR-512',
+        aircraft: 'Boeing 787-9 Dreamliner',
+        fromCode: 'LHE',
+        fromCity: 'Lahore',
+        toCode: 'JFK',
+        toCity: 'New York JFK',
+        date: 'Dec 16, 2026',
+        dep: '01:50',
+        arr: '08:10',
+        duration: '14h 20m',
+        baseUsd: 890,
+        booked: ['1A', '1F', '2C', '3D', '4A', '6F', '8B', '10A']
+      },
+      {
+        id: 'fl-619',
+        flightNo: 'AR-619',
+        aircraft: 'Airbus A350-900',
+        fromCode: 'DXB',
+        fromCity: 'Dubai',
+        toCode: 'SIN',
+        toCity: 'Singapore Changi',
+        date: 'Dec 16, 2026',
+        dep: '15:10',
+        arr: '02:35',
+        duration: '7h 25m',
+        baseUsd: 520,
+        booked: ['1D', '2F', '4B', '5E', '7C', '9D']
+      },
+      {
+        id: 'fl-740',
+        flightNo: 'AR-740',
+        aircraft: 'Boeing 787-9 Dreamliner',
+        fromCode: 'DOH',
+        fromCity: 'Doha',
+        toCode: 'IST',
+        toCity: 'Istanbul',
+        date: 'Dec 15, 2026 (Tomorrow)',
+        dep: '13:20',
+        arr: '17:55',
+        duration: '4h 35m',
+        baseUsd: 340,
+        booked: ['1B', '3A', '4E', '6D', '8F']
+      }
+    ];
+
+    let flights = JSON.parse(localStorage.getItem(KEY_FLIGHTS)) || seedSchedules;
+    let bookings = JSON.parse(localStorage.getItem(KEY_BOOKINGS)) || [];
+    let currency = 'USD';
+    let journeyFactor = 1;
+
+    let activeFlightId = null;
+    let chosenSeats = [];
+    let discountPercent = 0;
+
+    let yaw = 0;
+    let pitch = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    // =========================================================
+    // MULTI-PAGE ROUTER
+    // =========================================================
+    function switchPage(pageId) {
+      document.querySelectorAll('.page-view').forEach((p) => p.classList.remove('active'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.classList.toggle('active', tab.dataset.page === pageId);
+      });
+
+      if (pageId === 'trips') renderBookingsPage();
+      if (pageId === 'flights') renderFlightList();
+      if (pageId === 'weather') renderWeatherPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function searchFromHome() {
+      document.getElementById('cityFilter').value = document.getElementById('homeCitySearch').value;
+      document.getElementById('aircraftSelect').value = document.getElementById('homeFleetSelect').value;
+      document.getElementById('cabinSelect').value = document.getElementById('homeCabinSelect').value;
+      switchPage('flights');
+    }
+
+    // =========================================================
+    // LIVE OPEN-METEO WEATHER & TOMORROW PREDICTION ENGINE
+    // =========================================================
+    function describeWmoCode(code) {
+      if (code === 0) return 'Clear Sky';
+      if (code <= 2) return 'Mainly Clear';
+      if (code === 3) return 'Overcast Clouds';
+      if (code >= 45 && code <= 48) return 'Morning Fog';
+      if (code >= 51 && code <= 67) return 'Light Rain Showers';
+      if (code >= 71 && code <= 77) return 'Light Snow';
+      if (code >= 80) return 'Gusty Showers';
+      return 'Fair Weather';
+    }
+
+    async function fetchAllAirportWeather(manualRefresh = false) {
+      try {
+        await Promise.all(
+          AIRPORT_HUBS.map(async (hub) => {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${hub.lat}&longitude=${hub.lon}&daily=weathercode,temperature_2m_max,windspeed_10m_max&timezone=auto&forecast_days=2`;
+            const res = await fetch(url);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && data.daily && data.daily.temperature_2m_max.length >= 2) {
+              const todayT = Math.round(data.daily.temperature_2m_max[0]);
+              const tomT = Math.round(data.daily.temperature_2m_max[1]);
+              const tomWind = Math.round(data.daily.windspeed_10m_max[1]);
+              const tomCode = data.daily.weathercode[1];
+              const isClear = tomCode <= 3 && tomWind < 35;
+              weatherCache[hub.code] = {
+                todayTemp: todayT,
+                tomorrowTemp: tomT,
+                wind: tomWind,
+                code: tomCode,
+                label: describeWmoCode(tomCode),
+                safe: isClear
+              };
+            }
+          })
+        );
+      } catch (_) {
+        // Fallback cache remains active seamlessly
+      }
+
+      const uet = weatherCache.UET;
+      const dxb = weatherCache.DXB;
+      const lhr = weatherCache.LHR;
+      document.getElementById('liveWeatherTicker').innerHTML =
+        `TOMORROW FLIGHT WEATHER: Quetta ${uet.tomorrowTemp}°C (${uet.label}) • Dubai ${dxb.tomorrowTemp}°C (${dxb.label}) • London ${lhr.tomorrowTemp}°C (${lhr.label})`;
+
+      renderHomeHubs();
+      renderHomePreviewFlights();
+      renderFlightList();
+      renderWeatherPage();
+      if (manualRefresh) showToast('Live destination & tomorrow flight weather updated.');
+    }
+
+    function renderWeatherPage() {
+      const grid = document.getElementById('weatherGrid');
+      if (!grid) return;
+
+      grid.innerHTML = AIRPORT_HUBS.map((hub) => {
+        const wx = weatherCache[hub.code];
+        const statusClass = wx.safe ? 'status-clear' : 'status-breezy';
+        const statusText = wx.safe
+          ? 'CLEAR FOR TAKEOFF • OPTIMAL VISIBILITY'
+          : 'MODERATE CROSSWIND • ON-TIME OPS';
+        return `
+          <article class="wx-card">
+            <div class="wx-card-head">
+              <div>
+                <div style="font-family: 'JetBrains Mono', monospace; color: var(--gold-bright); font-size: 0.8rem;">${hub.code} AIRPORT HUB</div>
+                <h3 style="font-size: 1.25rem; font-weight: 700;">${hub.city}</h3>
+                <div style="font-size: 0.8rem; color: var(--muted);">${hub.country}</div>
+              </div>
+              <span class="flight-status-pill ${statusClass}">${wx.safe ? '✓' : '⚠'} ${statusText}</span>
+            </div>
+
+            <div class="wx-split">
+              <div class="wx-day-box">
+                <div style="font-size: 0.72rem; color: var(--muted); text-transform: uppercase;">Today</div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; margin: 4px 0;">${wx.todayTemp}°C</div>
+                <div style="font-size: 0.8rem; color: var(--muted);">Current Runway Ops</div>
+              </div>
+              <div class="wx-day-box tomorrow">
+                <div style="font-size: 0.72rem; color: var(--gold-bright); text-transform: uppercase; font-weight: 700;">Tomorrow Forecast</div>
+                <div style="font-family: 'JetBrains Mono', monospace; font-size: 1.45rem; font-weight: 700; color: var(--gold-bright); margin: 4px 0;">${wx.tomorrowTemp}°C</div>
+                <div style="font-size: 0.8rem; color: var(--text);">${wx.label} • Wind ${wx.wind} km/h</div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border);">
+              <span style="font-size: 0.8rem; color: var(--muted);">
+                ${wx.safe ? 'Kal mausam saaf rahega (Smooth flight expected).' : 'Kal halki hawa/badal rahenge.'}
+              </span>
+              <button class="btn btn-primary btn-sm" onclick="quickFilterCity('${hub.city.split(' ')[0]}')">Find Flights</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderHomeHubs() {
+      const container = document.getElementById('homeHubsGrid');
+      if (!container) return;
+
+      container.innerHTML = AIRPORT_HUBS.filter((h) => h.featured)
+        .map((hub) => {
+          const wx = weatherCache[hub.code];
+          return `
+            <div class="dest-card" style="background-image: url('${hub.img}');" onclick="quickFilterCity('${hub.city.split(' ')[0]}')">
+              <div style="font-size: 0.7rem; color: var(--gold-bright); font-weight: 700;">TOMORROW: ${wx.tomorrowTemp}°C • ${wx.label.toUpperCase()}</div>
+              <div style="font-size: 1.18rem; font-weight: 700;">${hub.city} (${hub.code})</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================
+    // FLIGHT LISTING, CURRENCY & BOOKING ENGINE
+    // =========================================================
+    function fmtPrice(usd) {
+      const c = RATES[currency];
+      const val = usd * c.rate;
+      return `${c.symbol}${val.toLocaleString(undefined, {
+        minimumFractionDigits: c.decimals,
+        maximumFractionDigits: c.decimals
+      })}`;
+    }
+
+    function persist() {
+      localStorage.setItem(KEY_FLIGHTS, JSON.stringify(flights));
+      localStorage.setItem(KEY_BOOKINGS, JSON.stringify(bookings));
+      document.getElementById('tripsCounter').textContent = bookings.length;
+    }
+
+    function switchCurrency() {
+      currency = document.getElementById('currencyDropdown').value;
+      renderHomePreviewFlights();
+      renderFlightList();
+      if (activeFlightId && document.getElementById('seatModal').classList.contains('open')) {
+        recalculateTotals();
+      }
+    }
+
+    function setJourneyType(btn, type) {
+      document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      journeyFactor = type === 'Round-Trip' ? 1.85 : 1;
+      const note = document.getElementById('journeyNote');
+      if (note) {
+        note.textContent =
+          type === 'Round-Trip'
+            ? 'Round-Trip return fares shown (15% return savings included)'
+            : `${type} fares shown • Live seat & weather status`;
+      }
+      renderHomePreviewFlights();
+      renderFlightList();
+    }
+
+    function quickFilterCity(cityName) {
+      document.getElementById('cityFilter').value = cityName;
+      switchPage('flights');
+    }
+
+    function buildFlightCardHTML(f) {
+      const remaining = 60 - f.booked.length;
+      const fare = f.baseUsd * journeyFactor;
+      const wx = weatherCache[f.toCode] || { tomorrowTemp: 22, label: 'Clear Sky', safe: true };
+      return `
+        <article class="flight-item">
+          <div class="fi-top">
+            <span class="fi-number">${f.flightNo}</span>
+            <span style="color: var(--muted);">${f.date}</span>
+          </div>
+          <div class="fi-route">
+            <div>
+              <div class="airport-code">${f.fromCode}</div>
+              <div class="airport-city">${f.fromCity} • ${f.dep}</div>
+            </div>
+            <div class="arc-line">NON-STOP • ${f.duration}</div>
+            <div style="text-align: right;">
+              <div class="airport-code">${f.toCode}</div>
+              <div class="airport-city">${f.toCity} • ${f.arr}</div>
+            </div>
+          </div>
+          <div class="weather-strip ${wx.safe ? '' : 'caution'}">
+            <span>Tomorrow in ${f.toCity}: <strong>${wx.tomorrowTemp}°C • ${wx.label}</strong></span>
+            <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: ${wx.safe ? '#6ee7b7' : '#fcd34d'};">
+              ${wx.safe ? 'SAFE SKY' : 'BREEZY'}
+            </span>
+          </div>
+          <div class="fi-meta">
+            <span>Aircraft: <strong>${f.aircraft}</strong></span>
+            <span style="font-family: 'JetBrains Mono', monospace; color: ${remaining <= 12 ? '#fbbf24' : '#34d399'};">
+              ${remaining} seats open
+            </span>
+          </div>
+          <div class="fi-bottom">
+            <div>
+              <div style="font-size: 0.7rem; color: var(--muted); text-transform: uppercase;">Economy From</div>
+              <div class="fare-display">${fmtPrice(fare)}</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openSeatModal('${f.id}')">
+              Select Seat &amp; Book
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderHomePreviewFlights() {
+      const box = document.getElementById('homePreviewFlights');
+      if (!box) return;
+      box.innerHTML = flights.slice(0, 3).map(buildFlightCardHTML).join('');
+    }
+
+    function renderFlightList() {
+      const q = document.getElementById('cityFilter').value.trim().toLowerCase();
+      const ac = document.getElementById('aircraftSelect').value;
+      const sort = document.getElementById('sortOrder').value;
+      const cabin = document.getElementById('cabinSelect').value;
+
+      let filtered = flights.filter((f) => {
+        const matchAc = ac === 'All' || f.aircraft === ac;
+        const matchQ =
+          !q ||
+          f.flightNo.toLowerCase().includes(q) ||
+          f.fromCity.toLowerCase().includes(q) ||
+          f.toCity.toLowerCase().includes(q) ||
+          f.fromCode.toLowerCase().includes(q) ||
+          f.toCode.toLowerCase().includes(q);
+        const bizCodes = ['1A', '1B', '1C', '1D', '1E', '1F', '2A', '2B', '2C', '2D', '2E', '2F'];
+        const bizOpen = bizCodes.some((s) => !f.booked.includes(s));
+        const matchCabin = cabin === 'all' || bizOpen;
+        return matchAc && matchQ && matchCabin;
+      });
+
+      if (sort === 'low') filtered.sort((a, b) => a.baseUsd - b.baseUsd);
+      if (sort === 'high') filtered.sort((a, b) => b.baseUsd - a.baseUsd);
+
+      document.getElementById('flightCountLabel').textContent = `${filtered.length} flight${filtered.length === 1 ? '' : 's'} available`;
+      document.getElementById('flightsGrid').innerHTML = filtered.map(buildFlightCardHTML).join('');
+    }
+
+    function resetFilters() {
+      document.getElementById('cityFilter').value = '';
+      document.getElementById('aircraftSelect').value = 'All';
+      document.getElementById('sortOrder').value = 'featured';
+      document.getElementById('cabinSelect').value = 'all';
+      renderFlightList();
+    }
+
+    function seatUnitUsd(flight, code) {
+      const r = parseInt(code, 10);
+      const base = flight.baseUsd * journeyFactor;
+      return r <= 2 ? base * 1.8 : base;
+    }
+
+    function openSeatModal(flightId) {
+      const f = flights.find((item) => item.id === flightId);
+      if (!f) return;
+
+      activeFlightId = flightId;
+      chosenSeats = [];
+      discountPercent = 0;
+
+      document.getElementById('promoInputBox').value = '';
+      document.getElementById('sumPromoName').textContent = 'None';
+      document.getElementById('baggageSelect').value = '0';
+      document.getElementById('seatSelectionBody').style.display = 'block';
+      document.getElementById('boardingPassContainer').style.display = 'none';
+
+      document.getElementById('modalFlightHeadline').textContent = `${f.flightNo} — ${f.fromCity} (${f.fromCode}) → ${f.toCity} (${f.toCode})`;
+      document.getElementById('modalFlightSubhead').textContent = `${f.aircraft} • ${f.date} • Departs ${f.dep} (${f.duration})`;
+
+      const wx = weatherCache[f.toCode] || { tomorrowTemp: 22, wind: 14, label: 'Clear Sky', safe: true };
+      const alertEl = document.getElementById('modalWeatherAlert');
+      alertEl.className = `weather-strip ${wx.safe ? '' : 'caution'}`;
+      alertEl.innerHTML = `
+        <span><strong>Tomorrow Weather Prediction (${f.toCity}):</strong> ${wx.tomorrowTemp}°C, ${wx.label}, Wind ${wx.wind} km/h</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: ${wx.safe ? '#6ee7b7' : '#fcd34d'};">
+          ${wx.safe ? 'CLEAR FLIGHT FORECAST' : 'BREEZY CONDITIONS'}
+        </span>
+      `;
+
+      const starterSeat = ['1A', '3A', '3C', '4F'].find((s) => !f.booked.includes(s)) || '3A';
+      inspectSeat360(starterSeat);
+      renderLopaDeck(f);
+      recalculateTotals();
+
+      document.getElementById('seatModal').classList.add('open');
+    }
+
+    function renderLopaDeck(flight) {
+      const leftSide = ['A', 'B', 'C'];
+      const rightSide = ['D', 'E', 'F'];
+      let html = `<div class="cabin-divider"><span style="color: var(--gold-bright);">BUSINESS SUITES (ROWS 1–2)</span><span>1.8x FARE</span></div>`;
+
+      for (let r = 1; r <= 10; r++) {
+        if (r === 3) {
+          html += `<div class="galley-bar"><span>EXIT L1</span><span>MID CABIN BULKHEAD</span><span>EXIT R1</span></div>`;
+          html += `<div class="cabin-divider"><span style="color: #7dd3fc;">MAIN ECONOMY CABIN (ROWS 3–10)</span><span>STANDARD</span></div>`;
+        }
+        const isSuite = r <= 2;
+        html += `<div class="lopa-row">`;
+
+        for (const col of leftSide) {
+          const code = `${r}${col}`;
+          const isBooked = flight.booked.includes(code);
+          const isSelected = chosenSeats.includes(code);
+          const cls = ['real-seat'];
+          if (isSuite) cls.push('suite-seat');
+          if (isBooked) cls.push('booked');
+          if (isSelected) cls.push('selected');
+          html += `<button type="button" class="${cls.join(' ')}" ${isBooked ? 'disabled' : ''} onclick="toggleSeatChoice('${code}')">${code}</button>`;
+        }
+
+        html += `<div class="aisle-label">${r}</div>`;
+
+        for (const col of rightSide) {
+          const code = `${r}${col}`;
+          const isBooked = flight.booked.includes(code);
+          const isSelected = chosenSeats.includes(code);
+          const cls = ['real-seat'];
+          if (isSuite) cls.push('suite-seat');
+          if (isBooked) cls.push('booked');
+          if (isSelected) cls.push('selected');
+          html += `<button type="button" class="${cls.join(' ')}" ${isBooked ? 'disabled' : ''} onclick="toggleSeatChoice('${code}')">${code}</button>`;
+        }
+
+        html += `</div>`;
+      }
+
+      document.getElementById('lopaSeatMatrix').innerHTML = html;
+    }
+
+    function toggleSeatChoice(code) {
+      const f = flights.find((item) => item.id === activeFlightId);
+      inspectSeat360(code);
+
+      if (chosenSeats.includes(code)) {
+        chosenSeats = chosenSeats.filter((s) => s !== code);
+      } else {
+        if (chosenSeats.length >= 6) {
+          showToast('Up to 6 seats can be booked per reservation.');
+          return;
+        }
+        chosenSeats.push(code);
+      }
+
+      renderLopaDeck(f);
+      recalculateTotals();
+    }
+
+    function inspectSeat360(code) {
+      const row = parseInt(code, 10);
+      const col = code.slice(-1);
+      const isWindow = col === 'A' || col === 'F';
+      const isSuite = row <= 2;
+
+      const pano = document.getElementById('viewerPanorama');
+      const porthole = document.getElementById('portholeMask');
+      const info = document.getElementById('seatPerspectiveInfo');
+      document.getElementById('selectedSeatTag').textContent = `SEAT ${code}`;
+
+      if (isWindow) {
+        pano.style.backgroundImage = `url('${REAL_WINDOW_WING_PHOTO}')`;
+        porthole.classList.add('active');
+        info.textContent = `${isSuite ? 'Business Suite' : 'Economy'} Window Seat (${code}) — Real porthole wing & horizon view`;
+        yaw = col === 'A' ? -22 : 22;
+      } else {
+        pano.style.backgroundImage = `url('${isSuite ? REAL_BIZ_SUITE_PHOTO : REAL_ECON_CABIN_PHOTO}')`;
+        porthole.classList.remove('active');
+        const seatRole = col === 'B' || col === 'E' ? 'Side / Center' : 'Aisle';
+        info.textContent = `${isSuite ? 'Business Suite' : 'Economy'} ${seatRole} Seat (${code}) — Real interior cabin perspective`;
+        yaw = col === 'C' ? -14 : col === 'D' ? 14 : 0;
+      }
+
+      pitch = 0;
+      document.getElementById('yawInput').value = yaw;
+      document.getElementById('pitchInput').value = pitch;
+      applyPanoAngles();
+    }
+
+    function applyPanoAngles() {
+      const pano = document.getElementById('viewerPanorama');
+      const tx = (yaw / 180) * 26;
+      const ty = (pitch / 35) * 16;
+      const rot = (yaw / 180) * 3.5;
+      pano.style.transform = `scale(1.34) translate(${tx}%, ${ty}%) rotate(${rot}deg)`;
+      document.getElementById('yawText').textContent = `${Math.round(yaw)}°`;
+      document.getElementById('pitchText').textContent = `${Math.round(pitch)}°`;
+      document.getElementById('angleHud').textContent = `YAW ${Math.round(yaw)}° • PITCH ${Math.round(pitch)}°`;
+    }
+
+    function updateViewerFromSliders() {
+      yaw = Number(document.getElementById('yawInput').value);
+      pitch = Number(document.getElementById('pitchInput').value);
+      applyPanoAngles();
+    }
+
+    const vFrame = document.getElementById('viewerFrame');
+    vFrame.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      yaw = Math.max(-180, Math.min(180, yaw + dx * 0.75));
+      pitch = Math.max(-35, Math.min(35, pitch + dy * 0.35));
+      document.getElementById('yawInput').value = yaw;
+      document.getElementById('pitchInput').value = pitch;
+      applyPanoAngles();
+    });
+
+    window.addEventListener('pointerup', () => { isDragging = false; });
+
+    function applyPromo() {
+      const code = document.getElementById('promoInputBox').value.trim().toUpperCase();
+      if (code === 'AURELIA20' || code === 'SKY20') {
+        discountPercent = 0.2;
+        document.getElementById('sumPromoName').textContent = `${code} (20% OFF)`;
+        showToast(`Promo ${code} applied! 20% discount active.`);
+      } else {
+        discountPercent = 0;
+        document.getElementById('sumPromoName').textContent = 'None';
+        showToast('Use code AURELIA20 for 20% off.');
+      }
+      recalculateTotals();
+    }
+
+    function recalculateTotals() {
+      const f = flights.find((item) => item.id === activeFlightId);
+      if (!f) return;
+
+      const baseUsd = chosenSeats.reduce((sum, s) => sum + seatUnitUsd(f, s), 0);
+      const addonUsd = chosenSeats.length ? Number(document.getElementById('baggageSelect').value) * chosenSeats.length : 0;
+      const taxUsd = (baseUsd + addonUsd) * 0.1;
+      const discUsd = (baseUsd + addonUsd + taxUsd) * discountPercent;
+      const grandUsd = Math.max(0, baseUsd + addonUsd + taxUsd - discUsd);
+
+      document.getElementById('sumSeats').textContent = chosenSeats.length ? chosenSeats.join(', ') : 'None';
+      document.getElementById('sumBase').textContent = fmtPrice(baseUsd);
+      document.getElementById('sumAddon').textContent = fmtPrice(addonUsd);
+      document.getElementById('sumTax').textContent = fmtPrice(taxUsd);
+      document.getElementById('sumDiscount').textContent = `-${fmtPrice(discUsd)}`;
+      document.getElementById('sumTotal').textContent = fmtPrice(grandUsd);
+    }
+
+    function confirmAndIssuePass() {
+      const f = flights.find((item) => item.id === activeFlightId);
+      if (!chosenSeats.length) {
+        showToast('Please select at least one seat from the aircraft cabin.');
+        return;
+      }
+
+      const paxName = document.getElementById('paxNameInput').value.trim() || 'Passenger';
+      const paxDoc = document.getElementById('paxDocInput').value.trim() || 'N/A';
+
+      const baseUsd = chosenSeats.reduce((sum, s) => sum + seatUnitUsd(f, s), 0);
+      const addonUsd = Number(document.getElementById('baggageSelect').value) * chosenSeats.length;
+      const taxUsd = (baseUsd + addonUsd) * 0.1;
+      const discUsd = (baseUsd + addonUsd + taxUsd) * discountPercent;
+      const grandUsd = Math.max(0, baseUsd + addonUsd + taxUsd - discUsd);
+
+      f.booked.push(...chosenSeats);
+
+      const pnr = 'AUR-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const ticket = {
+        pnr,
+        flightId: f.id,
+        flightNo: f.flightNo,
+        route: `${f.fromCity} (${f.fromCode}) → ${f.toCity} (${f.toCode})`,
+        date: f.date,
+        dep: f.dep,
+        aircraft: f.aircraft,
+        seats: [...chosenSeats],
+        paxName,
+        paxDoc,
+        totalPaid: fmtPrice(grandUsd)
+      };
+
+      bookings.unshift(ticket);
+      persist();
+      renderHomePreviewFlights();
+      renderFlightList();
+
+      document.getElementById('seatSelectionBody').style.display = 'none';
+      const out = document.getElementById('boardingPassContainer');
+      out.style.display = 'block';
+      out.innerHTML = `
+        <div class="boarding-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px dashed var(--border-gold); padding-bottom: 14px; margin-bottom: 16px;">
+            <div>
+              <div style="font-size: 0.72rem; letter-spacing: 0.12em; color: var(--gold-bright); font-weight: 700;">AURELIA INTERNATIONAL • ELECTRONIC BOARDING PASS</div>
+              <h4 style="font-size: 1.35rem; margin-top: 4px;">${ticket.flightNo} • ${ticket.route}</h4>
+            </div>
+            <div style="font-family: 'JetBrains Mono', monospace; background: var(--gold-soft); border: 1px solid var(--gold); color: var(--gold-bright); padding: 6px 12px; border-radius: 8px;">
+              PNR ${ticket.pnr}
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px;">
+            <div><div style="font-size: 0.7rem; color: var(--muted);">PASSENGER</div><div style="font-weight: 700;">${ticket.paxName}</div></div>
+            <div><div style="font-size: 0.7rem; color: var(--muted);">DEPARTURE</div><div style="font-weight: 700;">${ticket.date} • ${ticket.dep}</div></div>
+            <div><div style="font-size: 0.7rem; color: var(--muted);">ASSIGNED SEATS</div><div style="font-family: 'JetBrains Mono', monospace; color: var(--gold-bright); font-weight: 700;">${ticket.seats.join(', ')}</div></div>
+            <div><div style="font-size: 0.7rem; color: var(--muted);">AMOUNT PAID</div><div style="font-weight: 700;">${ticket.totalPaid}</div></div>
+          </div>
+
+          <div class="barcode"></div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+            <button class="btn btn-primary btn-sm" onclick='downloadPassFile(${JSON.stringify(ticket)})'>Download E-Ticket (.TXT)</button>
+            <button class="btn btn-sm" onclick="window.print()">Print Boarding Pass</button>
+            <button class="btn btn-sm" onclick="closeModal('seatModal'); switchPage('trips');">View in My Trips</button>
+          </div>
+        </div>
+      `;
+      showToast(`Boarding pass ${pnr} issued!`);
+    }
+
+    function downloadPassFile(t) {
+      const lines = [
+        '==============================================',
+        '   AURELIA INTERNATIONAL AIRWAYS — E-TICKET   ',
+        '==============================================',
+        `Booking PNR : ${t.pnr}`,
+        `Flight      : ${t.flightNo} (${t.aircraft})`,
+        `Route       : ${t.route}`,
+        `Departure   : ${t.date} at ${t.dep}`,
+        `Passenger   : ${t.paxName}`,
+        `Document    : ${t.paxDoc}`,
+        `Seats       : ${t.seats.join(', ')}`,
+        `Total Paid  : ${t.totalPaid}`,
+        '=============================================='
+      ].join('\n');
+      const blob = new Blob([lines], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${t.pnr}-BoardingPass.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderBookingsPage() {
+      const area = document.getElementById('bookingsListArea');
+      if (!bookings.length) {
+        area.innerHTML = `
+          <div class="booking-widget" style="text-align: center; padding: 38px;">
+            <p style="color: var(--muted); margin-bottom: 14px;">You have no active flight reservations yet.</p>
+            <button class="btn btn-primary btn-sm" onclick="switchPage('flights')">Search Flights</button>
+          </div>`;
+        return;
+      }
+      area.innerHTML = bookings
+        .map(
+          (b, i) => `
+          <div class="booking-list-item">
+            <div>
+              <div style="font-weight: 700; font-size: 1.05rem;">${b.flightNo}: ${b.route} <span style="font-family: 'JetBrains Mono', monospace; color: var(--gold-bright); font-size: 0.84rem;">#${b.pnr}</span></div>
+              <div style="font-size: 0.85rem; color: var(--muted);">Seats: <strong>${b.seats.join(', ')}</strong> • ${b.date} (${b.dep}) • ${b.paxName} • Paid: ${b.totalPaid}</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-sm" onclick='downloadPassFile(${JSON.stringify(b)})'>Download E-Ticket</button>
+              <button class="btn btn-sm" style="border-color: rgba(239,68,68,0.45); color: #fca5a5;" onclick="cancelTrip(${i})">Cancel Booking</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function cancelTrip(index) {
+      const removed = bookings.splice(index, 1)[0];
+      const f = flights.find((item) => item.id === removed.flightId);
+      if (f) {
+        f.booked = f.booked.filter((s) => !removed.seats.includes(s));
+      }
+      persist();
+      renderHomePreviewFlights();
+      renderFlightList();
+      renderBookingsPage();
+      showToast(`Cancelled PNR ${removed.pnr}; seats released.`);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__tTimer);
+      window.__tTimer = setTimeout(() => el.classList.remove('show'), 2700);
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach((overlay) => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('open');
+      });
+    });
+
+    persist();
+    renderHomeHubs();
+    renderHomePreviewFlights();
+    renderFlightList();
+    renderWeatherPage();
+    fetchAllAirportWeather(false);
+  </script>
+</body>
+</html>
